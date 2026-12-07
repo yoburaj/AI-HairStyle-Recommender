@@ -1,0 +1,1 @@
+"""Barber selection & availability endpoints."""

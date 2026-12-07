@@ -1,0 +1,17 @@
+# Environment files
+.env
+frontend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local uploaded images
+uploads/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/

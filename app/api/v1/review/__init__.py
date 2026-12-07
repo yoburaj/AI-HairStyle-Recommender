@@ -1,0 +1,1 @@
+"""Reviews & barber ratings endpoints."""

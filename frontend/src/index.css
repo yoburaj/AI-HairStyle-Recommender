@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gold px-5 py-2.5 text-sm font-semibold text-obsidian transition hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-obsidian px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-graphite disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-outline-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gold px-4 py-2 text-sm font-medium text-gold transition hover:bg-gold hover:text-obsidian;
+  }
+  .card-luxury {
+    @apply rounded-2xl border border-neutral-200 bg-white shadow-sm;
+  }
+  .card-dark {
+    @apply rounded-2xl border border-neutral-800 bg-charcoal text-white shadow-lg;
+  }
+  .input-luxury {
+    @apply w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-obsidian outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20;
+  }
+}

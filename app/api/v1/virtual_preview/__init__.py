@@ -1,0 +1,1 @@
+"""Virtual Hairstyle Preview endpoints."""
