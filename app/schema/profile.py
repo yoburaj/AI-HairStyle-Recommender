@@ -1,5 +1,3 @@
-"""Pydantic schemas for customer/admin profile management."""
-
 from __future__ import annotations
 
 import datetime

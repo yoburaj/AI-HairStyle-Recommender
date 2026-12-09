@@ -12,6 +12,10 @@ import {
   setSelectedBarber,
   toggleServiceSelection,
 } from "../store/bookingSlice";
+import {
+  getHairstyleImageUrl,
+  handleHairstyleImageError,
+} from "../utils/hairstyleImages";
 
 export default function BookingPage() {
   const dispatch = useDispatch();
@@ -98,7 +102,7 @@ export default function BookingPage() {
         key: order.razorpay_key_id,
         amount: order.amount_paise,
         currency: order.currency,
-        name: "Atelier Crown AI Barber",
+        name: "TRIMORA",
         description: `Appointment ${booking.booking_reference}`,
         order_id: order.razorpay_order_id,
         prefill: {
@@ -152,7 +156,7 @@ export default function BookingPage() {
           <div className="flex items-center gap-3 text-emerald-700">
             <CheckCircle2 className="h-7 w-7" />
             <div>
-              <h1 className="font-display text-2xl font-bold text-obsidian">
+              <h1 className="font-display text-2xl font-semibold text-obsidian">
                 Appointment Confirmed
               </h1>
               <p className="text-xs text-neutral-500">Receipt #{receipt.receipt_number}</p>
@@ -208,7 +212,7 @@ export default function BookingPage() {
         <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
           Modules 5, 6, 7 & 8 • Precision Scheduling & Razorpay
         </p>
-        <h1 className="font-display text-3xl font-bold text-obsidian">Book Your Appointment</h1>
+        <h1 className="font-display text-3xl font-semibold text-obsidian">Book Your Appointment</h1>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-12">
@@ -219,8 +223,9 @@ export default function BookingPage() {
             <div className="card-dark flex items-center justify-between gap-4 p-4">
               <div className="flex items-center gap-3">
                 <img
-                  src={selectedHairstyle.image_url}
+                  src={getHairstyleImageUrl(selectedHairstyle)}
                   alt={selectedHairstyle.name}
+                  onError={(e) => handleHairstyleImageError(e, selectedHairstyle)}
                   className="h-12 w-12 rounded-lg object-cover"
                 />
                 <div>
@@ -242,7 +247,7 @@ export default function BookingPage() {
 
           {/* Step 1: Select Grooming Services */}
           <section className="card-luxury p-6">
-            <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-semibold">
+            <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-medium">
               <Scissors className="h-5 w-5 text-gold-dark" /> 1. Select Grooming Services
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -275,7 +280,7 @@ export default function BookingPage() {
 
           {/* Step 2: Select Barber */}
           <section className="card-luxury p-6">
-            <h2 className="mb-4 font-display text-xl font-semibold">2. Select Your Barber</h2>
+            <h2 className="mb-4 font-display text-xl font-medium">2. Select Your Barber</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               {barbers.map((barber) => {
                 const active = selectedBarber?.id === barber.id;
@@ -319,7 +324,7 @@ export default function BookingPage() {
 
           {/* Step 3: Date & Available Time Slots */}
           <section className="card-luxury p-6">
-            <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-semibold">
+            <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-medium">
               <Calendar className="h-5 w-5 text-gold-dark" /> 3. Select Date & Available Slot
             </h2>
             <div className="mb-4 max-w-xs">
@@ -370,7 +375,7 @@ export default function BookingPage() {
         {/* Right: Booking & Payment Summary */}
         <aside className="lg:col-span-4">
           <div className="card-dark sticky top-24 space-y-5 p-6">
-            <h2 className="font-display text-xl font-semibold text-gold">Booking Summary</h2>
+            <h2 className="font-display text-xl font-medium text-gold">Booking Summary</h2>
 
             <div className="space-y-2 border-b border-neutral-800 pb-4 text-sm">
               {quote.items.length === 0 ? (

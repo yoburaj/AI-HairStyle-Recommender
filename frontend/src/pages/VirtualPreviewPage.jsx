@@ -74,7 +74,7 @@ export default function VirtualPreviewPage() {
           <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
             Module 4 • Landmark-Aligned Virtual Try-On
           </p>
-          <h1 className="font-display text-3xl font-bold text-obsidian">
+          <h1 className="font-display text-3xl font-semibold text-obsidian">
             Before & After Hairstyle Preview
           </h1>
         </div>
@@ -85,7 +85,7 @@ export default function VirtualPreviewPage() {
 
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="card-luxury space-y-5 p-6 lg:col-span-4">
-          <h2 className="font-display text-xl font-semibold">Configure Preview</h2>
+          <h2 className="font-display text-xl font-medium">Configure Preview</h2>
           <div>
             <label className="mb-1 block text-xs font-semibold uppercase text-neutral-600">
               Your Face Photo Scan
@@ -177,7 +177,7 @@ export default function VirtualPreviewPage() {
 
           {savedPreviews.length > 0 && (
             <div className="card-luxury mt-6 p-6">
-              <h3 className="font-display text-lg font-semibold">Saved Preview Gallery</h3>
+              <h3 className="font-display text-lg font-medium">Saved Preview Gallery</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 {savedPreviews.map((pv) => (
                   <div
@@ -189,11 +189,13 @@ export default function VirtualPreviewPage() {
                       onClick={() => setActivePreview(pv)}
                       className="block w-full text-left"
                     >
-                      <img
-                        src={pv.preview_image_url}
-                        alt="Saved virtual preview"
-                        className="aspect-[3/4] w-full object-cover"
-                      />
+                      <div className="h-64 w-full overflow-hidden bg-obsidian">
+                        <img
+                          src={pv.preview_image_url}
+                          alt="Saved virtual preview"
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
                       <div className="p-2.5">
                         <p className="truncate text-xs font-semibold text-obsidian">
                           {pv.preview_metadata?.hairstyle_name || "Hairstyle Preview"}

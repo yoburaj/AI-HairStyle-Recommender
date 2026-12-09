@@ -36,6 +36,11 @@ class BarberResponse(BaseModel):
     is_active: bool
 
 
+class AdminBarberResponse(BarberResponse):
+    email: str | None = None
+    phone: str
+
+
 class TimeSlotResponse(BaseModel):
     start_time: datetime.datetime
     end_time: datetime.datetime

@@ -2,15 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  body {
+    @apply font-sans font-normal;
+  }
+  h1 {
+    @apply font-display font-semibold;
+  }
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display font-medium;
+  }
+  button {
+    @apply font-sans font-semibold;
+  }
+  nav,
+  nav a {
+    @apply font-sans font-medium;
+  }
+}
+
 @layer components {
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gold px-5 py-2.5 text-sm font-semibold text-obsidian transition hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gold px-5 py-2.5 font-sans text-sm font-semibold text-obsidian transition hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-obsidian px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-graphite disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-obsidian px-5 py-2.5 font-sans text-sm font-semibold text-white transition hover:bg-graphite disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-outline-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gold px-4 py-2 text-sm font-medium text-gold transition hover:bg-gold hover:text-obsidian;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gold px-4 py-2 font-sans text-sm font-semibold text-gold transition hover:bg-gold hover:text-obsidian;
   }
   .card-luxury {
     @apply rounded-2xl border border-neutral-200 bg-white shadow-sm;

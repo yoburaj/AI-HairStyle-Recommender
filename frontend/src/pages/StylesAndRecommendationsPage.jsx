@@ -12,6 +12,11 @@ import {
   toggleFavoriteHairstyle,
 } from "../store/aiSlice";
 
+import {
+  getHairstyleImageUrl,
+  handleHairstyleImageError,
+} from "../utils/hairstyleImages";
+
 const CATEGORIES = [
   { key: "", label: "All Styles" },
   { key: "short", label: "Short" },
@@ -68,7 +73,7 @@ export default function StylesAndRecommendationsPage() {
               <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
                 Personalized for your {currentAnalysis?.detected_face_shape} face shape
               </p>
-              <h1 className="font-display text-3xl font-bold text-obsidian">
+              <h1 className="font-display text-3xl font-semibold text-obsidian">
                 AI Recommended Hairstyles
               </h1>
             </div>
@@ -88,15 +93,16 @@ export default function StylesAndRecommendationsPage() {
               return (
                 <div
                   key={rec.id}
-                  className={`card-luxury overflow-hidden transition ${
+                  className={`card-luxury flex h-full flex-col overflow-hidden transition ${
                     isSelected ? "ring-2 ring-gold" : ""
                   }`}
                 >
-                  <div className="relative aspect-[4/3] bg-obsidian">
+                  <div className="relative h-64 w-full shrink-0 overflow-hidden bg-obsidian">
                     <img
-                      src={style.image_url}
+                      src={getHairstyleImageUrl(style)}
                       alt={style.name}
-                      className="h-full w-full object-cover"
+                      onError={(e) => handleHairstyleImageError(e, style)}
+                      className="h-full w-full object-cover object-top"
                     />
                     <span className="absolute left-3 top-3 rounded-full bg-obsidian/90 px-3 py-1 text-xs font-semibold text-gold">
                       #{rec.rank_order} • {Number(rec.match_score).toFixed(0)}% Match
@@ -120,16 +126,18 @@ export default function StylesAndRecommendationsPage() {
                     )}
                   </div>
 
-                  <div className="space-y-3 p-5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-display text-xl font-semibold text-obsidian">
-                        {style.name}
-                      </h3>
-                      <span className="rounded-md bg-ivory px-2.5 py-0.5 text-xs font-medium capitalize text-neutral-700">
-                        {style.category}
-                      </span>
+                  <div className="flex flex-1 flex-col justify-between space-y-3 p-5">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-display text-xl font-medium text-obsidian">
+                          {style.name}
+                        </h3>
+                        <span className="shrink-0 rounded-md bg-ivory px-2.5 py-0.5 text-xs font-medium capitalize text-neutral-700">
+                          {style.category}
+                        </span>
+                      </div>
+                      <p className="text-sm text-neutral-600">{rec.explanation}</p>
                     </div>
-                    <p className="text-sm text-neutral-600">{rec.explanation}</p>
                     <div className="flex flex-wrap gap-2 pt-2">
                       <button
                         type="button"
@@ -165,7 +173,7 @@ export default function StylesAndRecommendationsPage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
               Curated Lookbook
             </p>
-            <h2 className="font-display text-2xl font-bold text-obsidian">Hairstyle Catalogue</h2>
+            <h2 className="font-display text-2xl font-medium text-obsidian">Hairstyle Catalogue</h2>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -194,15 +202,16 @@ export default function StylesAndRecommendationsPage() {
             return (
               <div
                 key={style.id}
-                className={`card-luxury flex flex-col overflow-hidden ${
+                className={`card-luxury flex h-full flex-col overflow-hidden ${
                   isSelected ? "ring-2 ring-gold" : ""
                 }`}
               >
-                <div className="relative aspect-[4/3] bg-obsidian">
+                <div className="relative h-64 w-full shrink-0 overflow-hidden bg-obsidian">
                   <img
-                    src={style.image_url}
+                    src={getHairstyleImageUrl(style)}
                     alt={style.name}
-                    className="h-full w-full object-cover"
+                    onError={(e) => handleHairstyleImageError(e, style)}
+                    className="h-full w-full object-cover object-top"
                   />
                   {style.is_trending && (
                     <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold text-obsidian">
@@ -231,7 +240,7 @@ export default function StylesAndRecommendationsPage() {
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display text-lg font-semibold">{style.name}</h3>
+                      <h3 className="font-display text-lg font-medium">{style.name}</h3>
                       <span className="text-xs font-medium capitalize text-neutral-500">
                         {style.hair_length} • {style.category}
                       </span>

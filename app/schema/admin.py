@@ -84,6 +84,8 @@ class AdminBarberCreateRequest(BaseModel):
 
 class AdminBarberUpdateRequest(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
+    email: str | None = None
+    phone: str | None = Field(default=None, min_length=8, max_length=20)
     bio: str | None = None
     experience_years: int | None = Field(default=None, ge=0, le=60)
     specializations: list[str] | None = None

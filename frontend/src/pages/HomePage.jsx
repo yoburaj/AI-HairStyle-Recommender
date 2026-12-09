@@ -34,23 +34,20 @@ export default function HomePage() {
           <div className="space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-xs font-medium text-gold">
               <Crown className="h-3.5 w-3.5" />
-              Precision AI Grooming Studio
+              TRIMORA — Find your style. Own your look.
             </div>
-            <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
-              Your Face Shape,{" "}
-              <span className="text-gold">Mastered by AI</span> & Craftsmanship.
+            <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
+              Find Your Perfect Hairstyle
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-neutral-300">
-              Upload your portrait for instant anthropometric face-shape analysis, preview
-              tailored hairstyles virtually before you sit in the chair, and book your barber
-              with transparent INR pricing.
+            <p className="max-w-xl font-sans text-base font-normal leading-relaxed text-neutral-300">
+              Discover hairstyles that match your face shape and personal style.
             </p>
             <div className="flex flex-wrap gap-4 pt-2">
-              <Link to="/analyze" className="btn-gold px-6 py-3 text-sm">
+              <Link to="/styles" className="btn-gold px-6 py-3 text-sm font-semibold">
                 <Sparkles className="h-4 w-4" />
-                Start AI Face Scan
+                Explore Hairstyles
               </Link>
-              <Link to="/book" className="btn-outline-gold px-6 py-3 text-sm">
+              <Link to="/book" className="btn-outline-gold px-6 py-3 text-sm font-semibold">
                 Book Appointment
               </Link>
             </div>
@@ -67,7 +64,7 @@ export default function HomePage() {
             <div className="mb-6 flex items-center justify-between border-b border-neutral-800 pb-4">
               <div>
                 <p className="text-xs uppercase tracking-widest text-gold">Live AI Diagnostic</p>
-                <h3 className="font-display text-xl font-semibold">468-Landmark Geometry</h3>
+                <h3 className="font-display text-xl font-medium">468-Landmark Geometry</h3>
               </div>
               <span className="rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-gold">
                 OpenCV + MediaPipe
@@ -96,7 +93,7 @@ export default function HomePage() {
           <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
             Seamless Grooming Workflow
           </p>
-          <h2 className="mt-2 font-display text-3xl font-bold text-obsidian">
+          <h2 className="mt-2 font-display text-3xl font-medium text-obsidian">
             From Portrait to Chair in 4 Steps
           </h2>
         </div>
@@ -109,7 +106,7 @@ export default function HomePage() {
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-obsidian text-gold">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="font-display text-lg font-semibold text-obsidian">{step.title}</h3>
+                <h3 className="font-display text-lg font-medium text-obsidian">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600">{step.desc}</p>
               </div>
             );

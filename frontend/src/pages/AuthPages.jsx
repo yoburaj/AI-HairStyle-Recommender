@@ -24,7 +24,7 @@ export function LoginPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="card-luxury p-8">
-        <h1 className="font-display text-2xl font-bold text-obsidian">Welcome Back</h1>
+        <h1 className="font-display text-2xl font-semibold text-obsidian">Welcome Back</h1>
         <p className="mt-1 text-sm text-neutral-500">Sign in with your email or mobile number</p>
 
         {error && (
@@ -73,7 +73,7 @@ export function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-neutral-600">
-          New to Atelier Crown?{" "}
+          New to TRIMORA?{" "}
           <Link to="/register" className="font-semibold text-obsidian underline decoration-gold">
             Create an account
           </Link>
@@ -107,7 +107,7 @@ export function RegisterPage() {
   return (
     <div className="mx-auto max-w-lg px-4 py-12">
       <div className="card-luxury p-8">
-        <h1 className="font-display text-2xl font-bold text-obsidian">Create Your Account</h1>
+        <h1 className="font-display text-2xl font-semibold text-obsidian">Create Your Account</h1>
         <p className="mt-1 text-sm text-neutral-500">
           Unlock AI face-shape diagnostics, virtual previews & instant bookings
         </p>
@@ -212,7 +212,7 @@ export function ForgotPasswordPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="card-luxury p-8">
-        <h1 className="font-display text-2xl font-bold">Forgot Password</h1>
+        <h1 className="font-display text-2xl font-semibold">Forgot Password</h1>
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <input
             type="email"
@@ -263,7 +263,7 @@ export function ResetPasswordPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="card-luxury p-8">
-        <h1 className="font-display text-2xl font-bold">Reset Password</h1>
+        <h1 className="font-display text-2xl font-semibold">Reset Password</h1>
         {errorMsg && <p className="mt-3 text-sm text-red-600">{errorMsg}</p>}
         {statusMsg && <p className="mt-3 text-sm text-emerald-700">{statusMsg}</p>}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">

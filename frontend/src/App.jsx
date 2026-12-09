@@ -65,7 +65,7 @@ export default function App() {
           </Routes>
         </main>
         <footer className="border-t border-neutral-800 bg-obsidian py-6 text-center text-xs text-neutral-400">
-          © {new Date().getFullYear()} Atelier Crown AI Barber Studio • Precision Grooming & Razorpay Secured
+          © {new Date().getFullYear()} TRIMORA • Find your style. Own your look.
         </footer>
       </div>
     </BrowserRouter>

@@ -1,5 +1,3 @@
-"""FastAPI application entrypoint matching modular router, middleware, and template layout."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -20,8 +18,6 @@ app = FastAPI(
     title=settings.APP_NAME,
     version="1.0.0",
     description=(
-        "AI-Powered Hairstyle Recommendation & Barber Appointment Booking REST API "
-        "(OpenCV + MediaPipe Face Analysis, Virtual Preview, Single-Shop Scheduling, Razorpay & AWS S3)."
     ),
     docs_url="/docs",
     redoc_url="/redoc",

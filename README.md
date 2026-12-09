@@ -1,4 +1,4 @@
-# Atelier Crown — AI-Powered Hairstyle Recommendation & Appointment Booking
+# TRIMORA — Find your style. Own your look.
 
 Full-stack single-shop barbershop web application powered by **FastAPI**, **PostgreSQL**, **SQLAlchemy 2.0**, **OpenCV + MediaPipe**, **AWS S3**, **Razorpay**, and **React + Redux Toolkit + Tailwind CSS**.
 

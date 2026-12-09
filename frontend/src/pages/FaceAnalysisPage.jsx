@@ -99,7 +99,7 @@ export default function FaceAnalysisPage() {
           <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
             Module 2 • OpenCV + MediaPipe
           </p>
-          <h1 className="font-display text-3xl font-bold text-obsidian">AI Face Shape Studio</h1>
+          <h1 className="font-display text-3xl font-semibold text-obsidian">AI Face Shape Studio</h1>
         </div>
         {currentAnalysis && (
           <button
@@ -118,7 +118,7 @@ export default function FaceAnalysisPage() {
         {/* Upload & Capture Panel */}
         <form onSubmit={handleAnalyze} className="card-luxury space-y-5 p-6 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-semibold">Upload Front-Facing Photo</h2>
+            <h2 className="font-display text-xl font-medium">Upload Front-Facing Photo</h2>
             <button
               type="button"
               onClick={cameraActive ? capturePhoto : startCamera}
@@ -192,7 +192,7 @@ export default function FaceAnalysisPage() {
               className="mt-0.5 accent-gold"
             />
             <span>
-              I give explicit consent for Atelier Crown to securely process my portrait for AI face
+              I give explicit consent for TRIMORA to securely process my portrait for AI face
               shape analysis and virtual hairstyle previews. I can delete my photos anytime.
             </span>
           </label>
@@ -221,7 +221,7 @@ export default function FaceAnalysisPage() {
                   <span className="text-xs uppercase tracking-widest text-gold">
                     Detected Face Shape
                   </span>
-                  <h2 className="font-display text-3xl font-bold capitalize text-white">
+                  <h2 className="font-display text-3xl font-medium capitalize text-white">
                     {currentAnalysis.detected_face_shape}
                   </h2>
                 </div>
@@ -279,7 +279,7 @@ export default function FaceAnalysisPage() {
 
           {/* Analysis History */}
           <div className="card-luxury p-6">
-            <h3 className="font-display text-lg font-semibold text-obsidian">
+            <h3 className="font-display text-lg font-medium text-obsidian">
               Saved Face Analysis History
             </h3>
             <div className="mt-4 space-y-3">

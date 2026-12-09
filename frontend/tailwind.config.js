@@ -15,7 +15,8 @@ export default {
         ivory: "#F8F7F4",
       },
       fontFamily: {
-        display: ["'Playfair Display'", "Georgia", "serif"],
+        display: ["Poppins", "system-ui", "sans-serif"],
+        heading: ["Poppins", "system-ui", "sans-serif"],
         sans: ["Inter", "system-ui", "sans-serif"],
       },
     },

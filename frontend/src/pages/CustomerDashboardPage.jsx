@@ -5,6 +5,10 @@ import axiosClient from "../api/axiosClient";
 import { fetchFavorites } from "../store/aiSlice";
 import { updateProfile } from "../store/authSlice";
 import { fetchMyBookings } from "../store/bookingSlice";
+import {
+  getHairstyleImageUrl,
+  handleHairstyleImageError,
+} from "../utils/hairstyleImages";
 
 export default function CustomerDashboardPage() {
   const dispatch = useDispatch();
@@ -91,7 +95,7 @@ export default function CustomerDashboardPage() {
           <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
             Customer Portal
           </p>
-          <h1 className="font-display text-3xl font-bold text-obsidian">
+          <h1 className="font-display text-3xl font-semibold text-obsidian">
             Welcome, {user?.full_name}
           </h1>
         </div>
@@ -107,7 +111,7 @@ export default function CustomerDashboardPage() {
         {/* Appointments & History */}
         <div className="space-y-6 lg:col-span-8">
           <div className="card-luxury p-6">
-            <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-semibold">
+            <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-medium">
               <Calendar className="h-5 w-5 text-gold-dark" /> My Appointments
             </h2>
 
@@ -122,7 +126,7 @@ export default function CustomerDashboardPage() {
                       <span className="text-xs font-semibold text-gold-dark">
                         {b.booking_reference}
                       </span>
-                      <h3 className="font-display text-lg font-semibold">
+                      <h3 className="font-display text-lg font-medium">
                         {b.barber_name || "Assigned Barber"}
                         {b.hairstyle_name ? ` • ${b.hairstyle_name}` : ""}
                       </h3>
@@ -191,7 +195,7 @@ export default function CustomerDashboardPage() {
 
           {rescheduleForm.bookingId && (
             <form onSubmit={handleReschedule} className="card-luxury space-y-3 p-5">
-              <h3 className="font-display text-lg font-semibold">Reschedule Appointment</h3>
+              <h3 className="font-display text-lg font-medium">Reschedule Appointment</h3>
               <input
                 type="datetime-local"
                 required
@@ -218,7 +222,7 @@ export default function CustomerDashboardPage() {
 
           {reviewForm.bookingId && (
             <form onSubmit={handleSubmitReview} className="card-luxury space-y-4 p-5">
-              <h3 className="font-display text-lg font-semibold">Rate Your Experience</h3>
+              <h3 className="font-display text-lg font-medium">Rate Your Experience</h3>
               <select
                 value={reviewForm.rating}
                 onChange={(e) => setReviewForm({ ...reviewForm, rating: e.target.value })}
@@ -246,7 +250,7 @@ export default function CustomerDashboardPage() {
           {/* Review History */}
           {myReviews.length > 0 && (
             <div className="card-luxury p-6">
-              <h2 className="mb-3 font-display text-lg font-semibold">My Reviews</h2>
+              <h2 className="mb-3 font-display text-lg font-medium">My Reviews</h2>
               <div className="space-y-3">
                 {myReviews.map((rev) => (
                   <div key={rev.id} className="rounded-lg border border-neutral-200 p-3 text-sm">
@@ -265,7 +269,7 @@ export default function CustomerDashboardPage() {
         {/* Profile & Saved Favourites */}
         <div className="space-y-6 lg:col-span-4">
           <form onSubmit={handleSaveProfile} className="card-luxury space-y-3 p-6">
-            <h2 className="font-display text-lg font-semibold">Profile Settings</h2>
+            <h2 className="font-display text-lg font-medium">Profile Settings</h2>
             <input
               type="text"
               value={profileForm.full_name}
@@ -298,7 +302,7 @@ export default function CustomerDashboardPage() {
           </form>
 
           <div className="card-luxury p-6">
-            <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold">
+            <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-medium">
               <Heart className="h-4 w-4 text-gold-dark" /> Saved Favourites
             </h2>
             <div className="space-y-3">
@@ -308,8 +312,9 @@ export default function CustomerDashboardPage() {
               {favorites.map((fav) => (
                 <div key={fav.id} className="flex items-center gap-3">
                   <img
-                    src={fav.hairstyle.image_url}
+                    src={getHairstyleImageUrl(fav.hairstyle)}
                     alt={fav.hairstyle.name}
+                    onError={(e) => handleHairstyleImageError(e, fav.hairstyle)}
                     className="h-11 w-11 rounded-lg object-cover"
                   />
                   <div>
@@ -326,7 +331,7 @@ export default function CustomerDashboardPage() {
       {receiptModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/70 p-4">
           <div className="card-luxury max-w-md w-full p-6">
-            <h3 className="font-display text-xl font-bold">
+            <h3 className="font-display text-xl font-medium">
               Payment Receipt • {receiptModal.receipt_number}
             </h3>
             <p className="mt-1 text-xs text-neutral-500">

@@ -14,7 +14,7 @@ export default function Navbar() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition ${
+    `font-sans text-sm font-medium transition ${
       isActive ? "text-gold" : "text-neutral-300 hover:text-white"
     }`;
 
@@ -26,11 +26,11 @@ export default function Navbar() {
             <Crown className="h-5 w-5" />
           </div>
           <div>
-            <span className="font-display text-lg font-bold tracking-wide text-white">
-              ATELIER <span className="text-gold">CROWN</span>
+            <span className="font-display text-lg font-semibold tracking-wider text-white">
+              TRIM<span className="text-gold">ORA</span>
             </span>
-            <p className="text-[10px] uppercase tracking-widest text-neutral-400">
-              AI Hair & Grooming
+            <p className="text-[10px] tracking-wide text-neutral-400">
+              Find your style. Own your look.
             </p>
           </div>
         </Link>
@@ -78,7 +78,7 @@ export default function Navbar() {
               </Link>
               <button
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium text-neutral-300 transition hover:border-red-500 hover:text-red-400"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-700 px-3 py-1.5 font-sans text-xs font-semibold text-neutral-300 transition hover:border-red-500 hover:text-red-400"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Logout
@@ -88,7 +88,7 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="text-sm font-medium text-neutral-300 transition hover:text-white"
+                className="font-sans text-sm font-medium text-neutral-300 transition hover:text-white"
               >
                 Sign In
               </Link>
