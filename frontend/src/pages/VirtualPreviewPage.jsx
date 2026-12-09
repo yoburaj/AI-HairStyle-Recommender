@@ -5,6 +5,8 @@ import { Eye, Sparkles, Trash2 } from "lucide-react";
 import axiosClient from "../api/axiosClient";
 import BeforeAfterSlider from "../components/BeforeAfterSlider";
 import { fetchAnalysisHistory, fetchHairstyles } from "../store/aiSlice";
+import { extractErrorMessage } from "../utils/errorUtils";
+import { resolveMediaUrl } from "../utils/mediaUrl";
 
 export default function VirtualPreviewPage() {
   const dispatch = useDispatch();
@@ -53,16 +55,21 @@ export default function VirtualPreviewPage() {
       setActivePreview(data);
       loadSaved();
     } catch (err) {
-      setError(err.response?.data?.detail || "Could not generate virtual preview.");
+      setError(extractErrorMessage(err, "Could not generate virtual preview."));
     } finally {
       setGenerating(false);
     }
   };
 
   const handleDeletePreview = async (id) => {
-    await axiosClient.delete(`/previews/${id}`);
-    setSavedPreviews((prev) => prev.filter((p) => p.id !== id));
-    if (activePreview?.id === id) setActivePreview(null);
+    setError("");
+    try {
+      await axiosClient.delete(`/previews/${id}`);
+      setSavedPreviews((prev) => prev.filter((p) => p.id !== id));
+      if (activePreview?.id === id) setActivePreview(null);
+    } catch (err) {
+      setError(extractErrorMessage(err, "Could not delete preview."));
+    }
   };
 
   const currentStyleObj = hairstyles.find((h) => h.id === hairstyleId);
@@ -71,9 +78,7 @@ export default function VirtualPreviewPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
-            Module 4 • Landmark-Aligned Virtual Try-On
-          </p>
+          
           <h1 className="font-display text-3xl font-semibold text-obsidian">
             Before & After Hairstyle Preview
           </h1>
@@ -156,8 +161,8 @@ export default function VirtualPreviewPage() {
           {activePreview ? (
             <div className="card-luxury p-6">
               <BeforeAfterSlider
-                originalUrl={activePreview.original_image_url}
-                previewUrl={activePreview.preview_image_url}
+                originalUrl={resolveMediaUrl(activePreview.original_image_url)}
+                previewUrl={resolveMediaUrl(activePreview.preview_image_url)}
                 hairstyleName={
                   activePreview.preview_metadata?.hairstyle_name ||
                   currentStyleObj?.name ||
@@ -191,7 +196,7 @@ export default function VirtualPreviewPage() {
                     >
                       <div className="h-64 w-full overflow-hidden bg-obsidian">
                         <img
-                          src={pv.preview_image_url}
+                          src={resolveMediaUrl(pv.preview_image_url)}
                           alt="Saved virtual preview"
                           className="h-full w-full object-cover object-top"
                         />

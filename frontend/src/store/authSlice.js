@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosClient from "../api/axiosClient";
+import { extractErrorMessage } from "../utils/errorUtils";
 
 const savedUser = (() => {
   try {
@@ -14,7 +15,7 @@ export const registerUser = createAsyncThunk("auth/register", async (payload, { 
     const { data } = await axiosClient.post("/auth/register", payload);
     return data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Registration failed.");
+    return rejectWithValue(extractErrorMessage(err, "Registration failed."));
   }
 });
 
@@ -23,7 +24,7 @@ export const loginUser = createAsyncThunk("auth/login", async (payload, { reject
     const { data } = await axiosClient.post("/auth/login", payload);
     return data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Invalid credentials.");
+    return rejectWithValue(extractErrorMessage(err, "Invalid credentials."));
   }
 });
 
@@ -32,7 +33,7 @@ export const fetchCurrentUser = createAsyncThunk("auth/me", async (_, { rejectWi
     const { data } = await axiosClient.get("/auth/me");
     return data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to load profile.");
+    return rejectWithValue(extractErrorMessage(err, "Failed to load profile."));
   }
 });
 
@@ -41,7 +42,7 @@ export const updateProfile = createAsyncThunk("auth/updateProfile", async (paylo
     const { data } = await axiosClient.put("/auth/me", payload);
     return data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Profile update failed.");
+    return rejectWithValue(extractErrorMessage(err, "Profile update failed."));
   }
 });
 

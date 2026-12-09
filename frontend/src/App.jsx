@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
@@ -15,13 +16,23 @@ import HomePage from "./pages/HomePage";
 import StylesAndRecommendationsPage from "./pages/StylesAndRecommendationsPage";
 import VirtualPreviewPage from "./pages/VirtualPreviewPage";
 
-export default function App() {
+function AppShell() {
+  const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [location.pathname]);
+
   return (
-    <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-ivory">
-        <Navbar />
-        <main className="flex-1">
-          <Routes>
+    <div className="flex min-h-screen flex-col bg-ivory">
+      <Navbar />
+      <div
+        key={`bar-${location.pathname}`}
+        className="route-progress-bar pointer-events-none fixed left-0 right-0 top-0 z-50 h-0.5 bg-gradient-to-r from-gold-dark via-gold-light to-gold"
+      />
+      <main className="flex-1">
+        <div key={location.pathname} className="page-transition">
+          <Routes location={location}>
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -63,11 +74,19 @@ export default function App() {
               }
             />
           </Routes>
-        </main>
-        <footer className="border-t border-neutral-800 bg-obsidian py-6 text-center text-xs text-neutral-400">
-          © {new Date().getFullYear()} TRIMORA • Find your style. Own your look.
-        </footer>
-      </div>
+        </div>
+      </main>
+      <footer className="border-t border-neutral-800 bg-obsidian py-6 text-center text-xs text-neutral-400">
+        © {new Date().getFullYear()} TRIMORA 
+      </footer>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
     </BrowserRouter>
   );
 }

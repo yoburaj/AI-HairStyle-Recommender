@@ -47,7 +47,7 @@ VALUES
         'classic-side-part',
         'Timeless tapered sides with a clean, structured side-parted top suitable for formal and everyday wear.',
         'hairstyles/classic-side-part.jpg',
-        'https://images.pexels.com/photos/7447152/pexels-photo-7447152.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop',
+        '/hairstyles/classic-side-part.jpg',
         ARRAY['oval', 'square', 'diamond']::face_shape_type[],
         ARRAY['straight', 'wavy'],
         'medium',
@@ -62,7 +62,7 @@ VALUES
         'textured-quiff',
         'Voluminous brushed-up front with tapered sides that adds vertical length and sharp definition.',
         'hairstyles/textured-quiff.jpg',
-        'https://images.pexels.com/photos/1453005/pexels-photo-1453005.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop',
+        '/hairstyles/textured-quiff.jpg',
         ARRAY['round', 'oval', 'square']::face_shape_type[],
         ARRAY['straight', 'wavy', 'thick'],
         'medium',
@@ -77,7 +77,7 @@ VALUES
         'mid-skin-fade-crop',
         'Crisp mid-level skin fade blended seamlessly into a textured French crop on top.',
         'hairstyles/mid-skin-fade-crop.jpg',
-        'https://images.pexels.com/photos/12706272/pexels-photo-12706272.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop',
+        '/hairstyles/mid-skin-fade-crop.jpg',
         ARRAY['oval', 'square', 'heart', 'diamond']::face_shape_type[],
         ARRAY['straight', 'wavy', 'curly'],
         'short',
@@ -92,7 +92,7 @@ VALUES
         'crew-cut',
         'Clean, low-maintenance short cut with neat graduation around the crown and temples.',
         'hairstyles/crew-cut.jpg',
-        'https://images.pexels.com/photos/7781848/pexels-photo-7781848.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop',
+        '/hairstyles/crew-cut.jpg',
         ARRAY['oval', 'square', 'round']::face_shape_type[],
         ARRAY['straight', 'wavy', 'coily'],
         'short',
@@ -107,7 +107,7 @@ VALUES
         'layered-pompadour',
         'Medium-length layered top swept back with balanced side volume to soften angular features.',
         'hairstyles/layered-pompadour.jpg',
-        'https://images.pexels.com/photos/7781852/pexels-photo-7781852.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop',
+        '/hairstyles/layered-pompadour.jpg',
         ARRAY['round', 'oval', 'heart']::face_shape_type[],
         ARRAY['straight', 'wavy'],
         'medium',
@@ -122,7 +122,7 @@ VALUES
         'shoulder-length-textured-flow',
         'Natural layered flow with soft framing around the jawline, ideal for elongated or diamond proportions.',
         'hairstyles/shoulder-length-flow.jpg',
-        'https://images.pexels.com/photos/4312197/pexels-photo-4312197.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop',
+        '/hairstyles/shoulder-length-textured-flow.jpg',
         ARRAY['oblong', 'diamond', 'oval']::face_shape_type[],
         ARRAY['wavy', 'curly', 'straight'],
         'long',
@@ -137,7 +137,7 @@ VALUES
         'tapered-curly-fringe',
         'Trending low-tapered sides with natural curl definition falling forward across the forehead.',
         'hairstyles/tapered-curly-fringe.jpg',
-        'https://images.pexels.com/photos/7389085/pexels-photo-7389085.jpeg?auto=compress&cs=tinysrgb&w=800&h=600&fit=crop',
+        '/hairstyles/tapered-curly-fringe.jpg',
         ARRAY['heart', 'oblong', 'oval', 'diamond']::face_shape_type[],
         ARRAY['curly', 'wavy'],
         'medium',
@@ -206,13 +206,23 @@ INSERT INTO barber_availability (barber_id, specific_date, start_time, end_time,
 VALUES
     ('44444444-4444-4444-4444-444444444401', '2026-12-25', NULL, NULL, FALSE, 'Public Holiday');
 
--- Weekly recurring schedule for Imran Siddiqui & Karthik Rao
+-- Weekly recurring schedule for Imran Siddiqui & Karthik Rao (Tue-Sun, Monday off)
 INSERT INTO barber_availability (barber_id, day_of_week, start_time, end_time, is_available, notes)
 VALUES
+    ('44444444-4444-4444-4444-444444444402', 0, '10:00:00', '19:00:00', TRUE, 'Sunday hours'),
+    ('44444444-4444-4444-4444-444444444402', 1, NULL,       NULL,       FALSE, 'Weekly off - Monday'),
     ('44444444-4444-4444-4444-444444444402', 2, '10:00:00', '20:00:00', TRUE, 'Regular shift'),
     ('44444444-4444-4444-4444-444444444402', 3, '10:00:00', '20:00:00', TRUE, 'Regular shift'),
+    ('44444444-4444-4444-4444-444444444402', 4, '10:00:00', '20:00:00', TRUE, 'Regular shift'),
+    ('44444444-4444-4444-4444-444444444402', 5, '10:00:00', '20:00:00', TRUE, 'Regular shift'),
+    ('44444444-4444-4444-4444-444444444402', 6, '09:30:00', '21:00:00', TRUE, 'Saturday extended hours'),
+    ('44444444-4444-4444-4444-444444444403', 0, '11:00:00', '19:00:00', TRUE, 'Sunday hours'),
+    ('44444444-4444-4444-4444-444444444403', 1, NULL,       NULL,       FALSE, 'Weekly off - Monday'),
+    ('44444444-4444-4444-4444-444444444403', 2, '11:00:00', '21:00:00', TRUE, 'Regular shift'),
     ('44444444-4444-4444-4444-444444444403', 3, '11:00:00', '21:00:00', TRUE, 'Regular shift'),
-    ('44444444-4444-4444-4444-444444444403', 4, '11:00:00', '21:00:00', TRUE, 'Regular shift');
+    ('44444444-4444-4444-4444-444444444403', 4, '11:00:00', '21:00:00', TRUE, 'Regular shift'),
+    ('44444444-4444-4444-4444-444444444403', 5, '11:00:00', '21:00:00', TRUE, 'Regular shift'),
+    ('44444444-4444-4444-4444-444444444403', 6, '10:00:00', '21:00:00', TRUE, 'Saturday extended hours');
 
 -- ============================================================================
 -- 5. Face Analysis, AI Recommendations & Favorites

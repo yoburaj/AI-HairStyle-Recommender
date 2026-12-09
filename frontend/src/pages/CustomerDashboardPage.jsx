@@ -9,6 +9,7 @@ import {
   getHairstyleImageUrl,
   handleHairstyleImageError,
 } from "../utils/hairstyleImages";
+import { extractErrorMessage } from "../utils/errorUtils";
 
 export default function CustomerDashboardPage() {
   const dispatch = useDispatch();
@@ -25,7 +26,19 @@ export default function CustomerDashboardPage() {
     preferred_hair_type: user?.preferred_hair_type || "wavy",
   });
   const [receiptModal, setReceiptModal] = useState(null);
+  const [cancelForm, setCancelForm] = useState({ bookingId: "", reason: "" });
   const [banner, setBanner] = useState("");
+  const [errorBanner, setErrorBanner] = useState("");
+
+  useEffect(() => {
+    if (user) {
+      setProfileForm({
+        full_name: user.full_name || "",
+        phone: user.phone || "",
+        preferred_hair_type: user.preferred_hair_type || "wavy",
+      });
+    }
+  }, [user]);
 
   const loadReviews = async () => {
     try {
@@ -42,50 +55,80 @@ export default function CustomerDashboardPage() {
     loadReviews();
   }, [dispatch]);
 
-  const handleCancel = async (bookingId) => {
-    const reason = prompt("Reason for cancellation:");
-    if (!reason) return;
-    await axiosClient.post(`/bookings/${bookingId}/cancel`, { reason });
-    dispatch(fetchMyBookings());
-    setBanner("Appointment cancelled.");
+  const handleCancel = async (e) => {
+    e.preventDefault();
+    if (!cancelForm.bookingId) return;
+    setErrorBanner("");
+    setBanner("");
+    try {
+      await axiosClient.post(`/bookings/${cancelForm.bookingId}/cancel`, {
+        reason: cancelForm.reason.trim(),
+      });
+      setCancelForm({ bookingId: "", reason: "" });
+      dispatch(fetchMyBookings());
+      setBanner("Appointment cancelled.");
+    } catch (err) {
+      setErrorBanner(extractErrorMessage(err, "Failed to cancel appointment."));
+    }
   };
 
   const handleReschedule = async (e) => {
     e.preventDefault();
-    await axiosClient.put(`/bookings/${rescheduleForm.bookingId}/reschedule`, {
-      new_booking_start: new Date(rescheduleForm.newStart).toISOString(),
-    });
-    setRescheduleForm({ bookingId: "", newStart: "" });
-    dispatch(fetchMyBookings());
-    setBanner("Appointment rescheduled.");
+    setErrorBanner("");
+    setBanner("");
+    try {
+      await axiosClient.put(`/bookings/${rescheduleForm.bookingId}/reschedule`, {
+        new_booking_start: new Date(rescheduleForm.newStart).toISOString(),
+      });
+      setRescheduleForm({ bookingId: "", newStart: "" });
+      dispatch(fetchMyBookings());
+      setBanner("Appointment rescheduled.");
+    } catch (err) {
+      setErrorBanner(extractErrorMessage(err, "Failed to reschedule appointment."));
+    }
   };
 
   const handleSubmitReview = async (e) => {
     e.preventDefault();
-    await axiosClient.post("/reviews", {
-      booking_id: reviewForm.bookingId,
-      rating: Number(reviewForm.rating),
-      hairstyle_satisfaction_rating: Number(reviewForm.rating),
-      comment: reviewForm.comment,
-    });
-    setReviewForm({ bookingId: "", rating: 5, comment: "" });
-    loadReviews();
-    setBanner("Thank you! Your review has been published.");
+    setErrorBanner("");
+    setBanner("");
+    try {
+      await axiosClient.post("/reviews", {
+        booking_id: reviewForm.bookingId,
+        rating: Number(reviewForm.rating),
+        hairstyle_satisfaction_rating: Number(reviewForm.rating),
+        comment: reviewForm.comment,
+      });
+      setReviewForm({ bookingId: "", rating: 5, comment: "" });
+      loadReviews();
+      setBanner("Thank you! Your review has been published.");
+    } catch (err) {
+      setErrorBanner(extractErrorMessage(err, "Failed to submit review."));
+    }
   };
 
   const handleViewReceipt = async (bookingId) => {
+    setErrorBanner("");
     try {
       const { data } = await axiosClient.get(`/payments/receipt/${bookingId}`);
       setReceiptModal(data);
     } catch (err) {
-      alert(err.response?.data?.detail || "No captured payment receipt found for this booking.");
+      setErrorBanner(
+        extractErrorMessage(err, "No captured payment receipt found for this booking.")
+      );
     }
   };
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
-    await dispatch(updateProfile(profileForm));
-    setBanner("Profile updated.");
+    setErrorBanner("");
+    setBanner("");
+    const res = await dispatch(updateProfile(profileForm));
+    if (updateProfile.fulfilled.match(res)) {
+      setBanner("Profile updated.");
+    } else {
+      setErrorBanner(res.payload || "Failed to update profile.");
+    }
   };
 
   return (
@@ -104,6 +147,11 @@ export default function CustomerDashboardPage() {
       {banner && (
         <div className="rounded-xl border border-gold bg-gold/10 px-4 py-3 text-sm font-medium text-obsidian">
           {banner}
+        </div>
+      )}
+      {errorBanner && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          {errorBanner}
         </div>
       )}
 
@@ -171,7 +219,7 @@ export default function CustomerDashboardPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleCancel(b.id)}
+                          onClick={() => setCancelForm({ bookingId: b.id, reason: "" })}
                           className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
                         >
                           Cancel
@@ -193,12 +241,43 @@ export default function CustomerDashboardPage() {
             </div>
           </div>
 
+          {cancelForm.bookingId && (
+            <form onSubmit={handleCancel} className="card-luxury space-y-3 p-5">
+              <h3 className="font-display text-lg font-medium">Cancel Appointment</h3>
+              <input
+                type="text"
+                required
+                minLength={3}
+                maxLength={500}
+                placeholder="Reason for cancellation (min 3 characters)"
+                value={cancelForm.reason}
+                onChange={(e) => setCancelForm({ ...cancelForm, reason: e.target.value })}
+                className="input-luxury"
+              />
+              <div className="flex gap-2">
+                <button type="submit" className="btn-gold text-xs">
+                  Confirm Cancellation
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCancelForm({ bookingId: "", reason: "" })}
+                  className="btn-dark text-xs"
+                >
+                  Keep Appointment
+                </button>
+              </div>
+            </form>
+          )}
+
           {rescheduleForm.bookingId && (
             <form onSubmit={handleReschedule} className="card-luxury space-y-3 p-5">
               <h3 className="font-display text-lg font-medium">Reschedule Appointment</h3>
               <input
                 type="datetime-local"
                 required
+                min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+                  .toISOString()
+                  .slice(0, 16)}
                 value={rescheduleForm.newStart}
                 onChange={(e) =>
                   setRescheduleForm({ ...rescheduleForm, newStart: e.target.value })

@@ -8,6 +8,7 @@ import {
   fetchFavorites,
   fetchHairstyles,
   fetchRecommendations,
+  setCurrentAnalysis,
   setSelectedHairstyle,
   toggleFavoriteHairstyle,
 } from "../store/aiSlice";
@@ -31,9 +32,8 @@ const CATEGORIES = [
 export default function StylesAndRecommendationsPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { currentAnalysis, recommendations, hairstyles, favorites, selectedHairstyle } = useSelector(
-    (state) => state.ai
-  );
+  const { currentAnalysis, history, recommendations, hairstyles, favorites, selectedHairstyle } =
+    useSelector((state) => state.ai);
   const { user } = useSelector((state) => state.auth);
   const [activeCategory, setActiveCategory] = useState("");
 
@@ -260,10 +260,13 @@ export default function StylesAndRecommendationsPage() {
                     >
                       {isSelected ? "Selected for Booking" : "Choose Style"}
                     </button>
-                    {user && currentAnalysis && (
+                    {user && (currentAnalysis || history.length > 0) && (
                       <button
                         type="button"
                         onClick={() => {
+                          if (!currentAnalysis && history.length > 0) {
+                            dispatch(setCurrentAnalysis(history[0]));
+                          }
                           handleSelectStyle(style);
                           navigate("/preview");
                         }}

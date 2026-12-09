@@ -16,6 +16,15 @@ import {
   getHairstyleImageUrl,
   handleHairstyleImageError,
 } from "../utils/hairstyleImages";
+import { extractErrorMessage } from "../utils/errorUtils";
+
+function getLocalTodayString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 export default function BookingPage() {
   const dispatch = useDispatch();
@@ -25,7 +34,7 @@ export default function BookingPage() {
   const { services, selectedServiceIds, quote, barbers, selectedBarber, slotsData, loadingSlots } =
     useSelector((state) => state.booking);
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = getLocalTodayString();
   const [bookingDate, setBookingDate] = useState(todayStr);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [paymentMode, setPaymentMode] = useState("online");
@@ -89,9 +98,26 @@ export default function BookingPage() {
       }
 
       // 2. Create Razorpay Order on backend
-      const { data: order } = await axiosClient.post("/payments/create-order", {
-        booking_id: booking.id,
-      });
+      let order;
+      try {
+        const res = await axiosClient.post("/payments/create-order", {
+          booking_id: booking.id,
+        });
+        order = res.data;
+      } catch (orderErr) {
+        try {
+          await axiosClient.post(`/bookings/${booking.id}/cancel`, {
+            reason: "Online payment initialization failed",
+          });
+        } catch {
+          /* ignore cleanup failure */
+        }
+        const msg = extractErrorMessage(orderErr, "Unable to initialize online payment.");
+        if (orderErr.response?.status === 503) {
+          throw new Error(`${msg} Please choose 'Pay at Salon' to confirm your appointment.`);
+        }
+        throw new Error(msg);
+      }
 
       if (!window.Razorpay) {
         throw new Error("Razorpay Checkout SDK did not load.");
@@ -144,7 +170,7 @@ export default function BookingPage() {
       });
       rzp.open();
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || "Failed to place booking.");
+      setError(extractErrorMessage(err, "Failed to place booking."));
       setSubmitting(false);
     }
   };
@@ -209,9 +235,6 @@ export default function BookingPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
-          Modules 5, 6, 7 & 8 • Precision Scheduling & Razorpay
-        </p>
         <h1 className="font-display text-3xl font-semibold text-obsidian">Book Your Appointment</h1>
       </div>
 

@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosClient from "../api/axiosClient";
+import { extractErrorMessage } from "../utils/errorUtils";
 
 export const analyzeFacePhoto = createAsyncThunk(
   "ai/analyzeFacePhoto",
@@ -16,7 +17,7 @@ export const analyzeFacePhoto = createAsyncThunk(
       });
       return data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.detail || "AI face analysis failed.");
+      return rejectWithValue(extractErrorMessage(err, "AI face analysis failed."));
     }
   }
 );
@@ -26,7 +27,7 @@ export const fetchAnalysisHistory = createAsyncThunk("ai/history", async (_, { r
     const { data } = await axiosClient.get("/face-analysis/history");
     return data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to load analysis history.");
+    return rejectWithValue(extractErrorMessage(err, "Failed to load analysis history."));
   }
 });
 
@@ -37,7 +38,7 @@ export const fetchRecommendations = createAsyncThunk(
       const { data } = await axiosClient.get(`/recommendations/${analysisId}`);
       return data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.detail || "Failed to load recommendations.");
+      return rejectWithValue(extractErrorMessage(err, "Failed to load recommendations."));
     }
   }
 );
@@ -49,7 +50,7 @@ export const fetchHairstyles = createAsyncThunk(
       const { data } = await axiosClient.get("/hairstyles", { params });
       return data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.detail || "Failed to load hairstyles.");
+      return rejectWithValue(extractErrorMessage(err, "Failed to load hairstyles."));
     }
   }
 );
@@ -59,7 +60,7 @@ export const fetchFavorites = createAsyncThunk("ai/favorites", async (_, { rejec
     const { data } = await axiosClient.get("/recommendations/favorites/list");
     return data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.detail || "Failed to load favourites.");
+    return rejectWithValue(extractErrorMessage(err, "Failed to load favourites."));
   }
 });
 
@@ -76,7 +77,7 @@ export const toggleFavoriteHairstyle = createAsyncThunk(
       });
       return { hairstyleId, removed: false, favorite: data };
     } catch (err) {
-      return rejectWithValue(err.response?.data?.detail || "Could not update favourites.");
+      return rejectWithValue(extractErrorMessage(err, "Could not update favourites."));
     }
   }
 );

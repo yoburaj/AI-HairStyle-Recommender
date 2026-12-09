@@ -9,6 +9,8 @@ import {
   fetchRecommendations,
   setCurrentAnalysis,
 } from "../store/aiSlice";
+import { extractErrorMessage } from "../utils/errorUtils";
+import { resolveMediaUrl } from "../utils/mediaUrl";
 
 export default function FaceAnalysisPage() {
   const dispatch = useDispatch();
@@ -21,8 +23,10 @@ export default function FaceAnalysisPage() {
   const [consentGiven, setConsentGiven] = useState(false);
   const [hairType, setHairType] = useState(user?.preferred_hair_type || "wavy");
   const [cameraActive, setCameraActive] = useState(false);
+  const [localError, setLocalError] = useState("");
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const objectUrlRef = useRef("");
 
   useEffect(() => {
     dispatch(fetchAnalysisHistory());
@@ -30,16 +34,26 @@ export default function FaceAnalysisPage() {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+      }
     };
   }, [dispatch]);
 
   const handleFileChange = (file) => {
     if (!file) return;
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+    }
+    const nextUrl = URL.createObjectURL(file);
+    objectUrlRef.current = nextUrl;
+    setLocalError("");
     setSelectedFile(file);
-    setPreviewSrc(URL.createObjectURL(file));
+    setPreviewSrc(nextUrl);
   };
 
   const startCamera = async () => {
+    setLocalError("");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
       streamRef.current = stream;
@@ -50,7 +64,7 @@ export default function FaceAnalysisPage() {
         }
       }, 50);
     } catch {
-      alert("Unable to access webcam. Please upload a photo instead.");
+      setLocalError("Unable to access webcam. Please upload a portrait photo instead.");
     }
   };
 
@@ -85,10 +99,15 @@ export default function FaceAnalysisPage() {
   };
 
   const handleDeleteRecord = async (id) => {
-    await axiosClient.delete(`/face-analysis/${id}`);
-    dispatch(fetchAnalysisHistory());
-    if (currentAnalysis?.id === id) {
-      dispatch(setCurrentAnalysis(null));
+    setLocalError("");
+    try {
+      await axiosClient.delete(`/face-analysis/${id}`);
+      dispatch(fetchAnalysisHistory());
+      if (currentAnalysis?.id === id) {
+        dispatch(setCurrentAnalysis(null));
+      }
+    } catch (err) {
+      setLocalError(extractErrorMessage(err, "Could not delete face analysis record."));
     }
   };
 
@@ -96,9 +115,7 @@ export default function FaceAnalysisPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
-            Module 2 • OpenCV + MediaPipe
-          </p>
+          
           <h1 className="font-display text-3xl font-semibold text-obsidian">AI Face Shape Studio</h1>
         </div>
         {currentAnalysis && (
@@ -197,9 +214,9 @@ export default function FaceAnalysisPage() {
             </span>
           </label>
 
-          {error && (
+          {(error || localError) && (
             <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              {error}
+              {localError || error}
             </div>
           )}
 
@@ -300,7 +317,7 @@ export default function FaceAnalysisPage() {
                     className="flex items-center gap-3 text-left"
                   >
                     <img
-                      src={item.image_url}
+                      src={resolveMediaUrl(item.image_url)}
                       alt="Face scan"
                       className="h-12 w-12 rounded-lg object-cover"
                     />

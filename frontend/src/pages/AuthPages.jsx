@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import axiosClient from "../api/axiosClient";
 import { clearAuthError, loginUser, registerUser } from "../store/authSlice";
+import { extractErrorMessage } from "../utils/errorUtils";
 
 export function LoginPage() {
   const [identifier, setIdentifier] = useState("");
@@ -12,6 +13,10 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from?.pathname || "/dashboard";
+
+  useEffect(() => {
+    dispatch(clearAuthError());
+  }, [dispatch]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -96,6 +101,10 @@ export function RegisterPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    dispatch(clearAuthError());
+  }, [dispatch]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const res = await dispatch(registerUser(form));
@@ -151,6 +160,10 @@ export function RegisterPage() {
               <input
                 type="tel"
                 required
+                minLength={8}
+                maxLength={20}
+                pattern="^\+?[0-9\-\s]{8,20}$"
+                title="Enter 8 to 20 digits (optional leading +)"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="+919820112233"
@@ -192,6 +205,12 @@ export function RegisterPage() {
             {loading ? "Creating Account..." : "Register & Continue"}
           </button>
         </form>
+        <p className="mt-6 text-center text-sm text-neutral-600">
+          Already have an account?{" "}
+          <Link to="/login" className="font-semibold text-obsidian underline decoration-gold">
+            Sign In
+          </Link>
+        </p>
       </div>
     </div>
   );
@@ -200,19 +219,35 @@ export function RegisterPage() {
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [devToken, setDevToken] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const { data } = await axiosClient.post("/auth/forgot-password", { email });
-    setMessage(data.message);
-    if (data.reset_token) setDevToken(data.reset_token);
+    setErrorMsg("");
+    setMessage("");
+    setSubmitting(true);
+    try {
+      const { data } = await axiosClient.post("/auth/forgot-password", { email });
+      setMessage(data.message);
+      if (data.reset_token) setDevToken(data.reset_token);
+    } catch (err) {
+      setErrorMsg(extractErrorMessage(err, "Failed to request reset token."));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="card-luxury p-8">
         <h1 className="font-display text-2xl font-semibold">Forgot Password</h1>
+        {errorMsg && (
+          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            {errorMsg}
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <input
             type="email"
@@ -222,8 +257,8 @@ export function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
             className="input-luxury"
           />
-          <button type="submit" className="btn-gold w-full">
-            Request Reset Token
+          <button type="submit" disabled={submitting} className="btn-gold w-full">
+            {submitting ? "Requesting..." : "Request Reset Token"}
           </button>
         </form>
         {message && <p className="mt-4 text-sm text-emerald-700">{message}</p>}
@@ -245,10 +280,13 @@ export function ResetPasswordPage() {
   const [newPassword, setNewPassword] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
+    setStatusMsg("");
+    setSubmitting(true);
     try {
       const { data } = await axiosClient.post("/auth/reset-password", {
         token,
@@ -256,7 +294,9 @@ export function ResetPasswordPage() {
       });
       setStatusMsg(data.message);
     } catch (err) {
-      setErrorMsg(err.response?.data?.detail || "Failed to reset password.");
+      setErrorMsg(extractErrorMessage(err, "Failed to reset password."));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -264,7 +304,11 @@ export function ResetPasswordPage() {
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="card-luxury p-8">
         <h1 className="font-display text-2xl font-semibold">Reset Password</h1>
-        {errorMsg && <p className="mt-3 text-sm text-red-600">{errorMsg}</p>}
+        {errorMsg && (
+          <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            {errorMsg}
+          </div>
+        )}
         {statusMsg && <p className="mt-3 text-sm text-emerald-700">{statusMsg}</p>}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <input
@@ -279,15 +323,20 @@ export function ResetPasswordPage() {
             type="password"
             required
             minLength={8}
-            placeholder="New password"
+            placeholder="New password (min 8 chars)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             className="input-luxury"
           />
-          <button type="submit" className="btn-gold w-full">
-            Update Password
+          <button type="submit" disabled={submitting} className="btn-gold w-full">
+            {submitting ? "Updating..." : "Update Password"}
           </button>
         </form>
+        <p className="mt-5 text-center text-sm text-neutral-600">
+          <Link to="/login" className="font-semibold text-obsidian underline decoration-gold">
+            Back to Sign In
+          </Link>
+        </p>
       </div>
     </div>
   );

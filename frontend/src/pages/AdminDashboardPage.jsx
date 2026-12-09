@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarChart3, Calendar, CreditCard, Scissors, Sparkles, Users } from "lucide-react";
 import axiosClient from "../api/axiosClient";
+import { extractErrorMessage } from "../utils/errorUtils";
 
 const TABS = [
   { key: "reports", label: "Reports", icon: BarChart3 },
@@ -44,24 +45,30 @@ export default function AdminDashboardPage() {
   const [barberError, setBarberError] = useState("");
   const [barberStatusMsg, setBarberStatusMsg] = useState("");
   const [savingBarber, setSavingBarber] = useState(false);
+  const [dashboardError, setDashboardError] = useState("");
 
   const loadAll = async () => {
-    const [rep, svc, brb, sty, apt, pay, usr] = await Promise.all([
-      axiosClient.get("/admin/reports/overview"),
-      axiosClient.get("/admin/services"),
-      axiosClient.get("/admin/barbers"),
-      axiosClient.get("/admin/hairstyles"),
-      axiosClient.get("/admin/appointments"),
-      axiosClient.get("/admin/payments"),
-      axiosClient.get("/admin/users"),
-    ]);
-    setReport(rep.data);
-    setServices(svc.data);
-    setBarbers(brb.data);
-    setHairstyles(sty.data);
-    setAppointments(apt.data);
-    setPayments(pay.data);
-    setUsers(usr.data);
+    setDashboardError("");
+    try {
+      const [rep, svc, brb, sty, apt, pay, usr] = await Promise.all([
+        axiosClient.get("/admin/reports/overview"),
+        axiosClient.get("/admin/services"),
+        axiosClient.get("/admin/barbers"),
+        axiosClient.get("/admin/hairstyles"),
+        axiosClient.get("/admin/appointments"),
+        axiosClient.get("/admin/payments"),
+        axiosClient.get("/admin/users"),
+      ]);
+      setReport(rep.data);
+      setServices(svc.data);
+      setBarbers(brb.data);
+      setHairstyles(sty.data);
+      setAppointments(apt.data);
+      setPayments(pay.data);
+      setUsers(usr.data);
+    } catch (err) {
+      setDashboardError(extractErrorMessage(err, "Failed to load admin dashboard data."));
+    }
   };
 
   useEffect(() => {
@@ -70,25 +77,51 @@ export default function AdminDashboardPage() {
 
   const handleCreateService = async (e) => {
     e.preventDefault();
-    await axiosClient.post("/admin/services", {
-      ...newService,
-      price: Number(newService.price),
-      duration_minutes: Number(newService.duration_minutes),
-    });
-    setNewService({ name: "", description: "", price: "250", duration_minutes: "30", category: "grooming" });
-    loadAll();
+    setDashboardError("");
+    try {
+      await axiosClient.post("/admin/services", {
+        ...newService,
+        price: Number(newService.price),
+        duration_minutes: Number(newService.duration_minutes),
+      });
+      setNewService({
+        name: "",
+        description: "",
+        price: "250",
+        duration_minutes: "30",
+        category: "grooming",
+      });
+      await loadAll();
+    } catch (err) {
+      setDashboardError(extractErrorMessage(err, "Failed to add service."));
+    }
   };
 
   const handleUpdatePrice = async (svc) => {
     const nextPrice = prompt(`Update price (INR) for ${svc.name}:`, String(svc.price));
-    if (!nextPrice) return;
-    await axiosClient.put(`/admin/services/${svc.id}`, { price: Number(nextPrice) });
-    loadAll();
+    if (nextPrice === null) return;
+    const parsed = Number(nextPrice);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setDashboardError("Please enter a valid non-negative numeric price.");
+      return;
+    }
+    setDashboardError("");
+    try {
+      await axiosClient.put(`/admin/services/${svc.id}`, { price: parsed });
+      await loadAll();
+    } catch (err) {
+      setDashboardError(extractErrorMessage(err, "Failed to update service price."));
+    }
   };
 
   const handleToggleService = async (svc) => {
-    await axiosClient.put(`/admin/services/${svc.id}`, { is_active: !svc.is_active });
-    loadAll();
+    setDashboardError("");
+    try {
+      await axiosClient.put(`/admin/services/${svc.id}`, { is_active: !svc.is_active });
+      await loadAll();
+    } catch (err) {
+      setDashboardError(extractErrorMessage(err, "Failed to update service status."));
+    }
   };
 
   const handleStartEditBarber = (barber) => {
@@ -144,12 +177,7 @@ export default function AdminDashboardPage() {
       setBarberForm(EMPTY_BARBER_FORM);
       await loadAll();
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      if (Array.isArray(detail)) {
-        setBarberError(detail.map((d) => d.msg).join(" "));
-      } else {
-        setBarberError(detail || "Failed to save barber.");
-      }
+      setBarberError(extractErrorMessage(err, "Failed to save barber."));
     } finally {
       setSavingBarber(false);
     }
@@ -162,33 +190,46 @@ export default function AdminDashboardPage() {
       await axiosClient.put(`/admin/barbers/${barber.id}`, { is_active: !barber.is_active });
       await loadAll();
     } catch (err) {
-      setBarberError(err.response?.data?.detail || "Failed to update barber status.");
+      setBarberError(extractErrorMessage(err, "Failed to update barber status."));
     }
   };
 
   const handleBookingStatus = async (bookingId, status) => {
-    await axiosClient.patch(`/admin/appointments/${bookingId}/status`, { status });
-    loadAll();
+    setDashboardError("");
+    try {
+      await axiosClient.patch(`/admin/appointments/${bookingId}/status`, { status });
+      await loadAll();
+    } catch (err) {
+      setDashboardError(extractErrorMessage(err, "Failed to update booking status."));
+    }
   };
 
   const handleToggleUser = async (user) => {
-    await axiosClient.patch(`/admin/users/${user.id}`, { is_active: !user.is_active });
-    loadAll();
+    setDashboardError("");
+    try {
+      await axiosClient.patch(`/admin/users/${user.id}`, { is_active: !user.is_active });
+      await loadAll();
+    } catch (err) {
+      setDashboardError(extractErrorMessage(err, "Failed to update user status."));
+    }
   };
 
   const handleRefund = async (paymentId) => {
-    const reason = prompt("Refund reason:");
-    if (!reason) return;
-    await axiosClient.post(`/payments/${paymentId}/refund`, { reason });
-    loadAll();
+    const reason = prompt("Refund reason (min 3 characters):");
+    if (!reason || reason.trim().length < 3) return;
+    setDashboardError("");
+    try {
+      await axiosClient.post(`/payments/${paymentId}/refund`, { reason: reason.trim() });
+      await loadAll();
+    } catch (err) {
+      setDashboardError(extractErrorMessage(err, "Failed to issue refund."));
+    }
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gold-dark">
-          Module 10 • Studio Operations Console
-        </p>
+        
         <h1 className="font-display text-3xl font-semibold text-obsidian">Admin Dashboard</h1>
       </div>
 
@@ -213,6 +254,12 @@ export default function AdminDashboardPage() {
         })}
       </div>
 
+      {dashboardError && (
+        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          {dashboardError}
+        </div>
+      )}
+
       {tab === "reports" && report && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -224,7 +271,7 @@ export default function AdminDashboardPage() {
             ].map(([label, val]) => (
               <div key={label} className="card-dark p-5">
                 <p className="text-xs uppercase tracking-wider text-neutral-400">{label}</p>
-                <p className="mt-2 font-display text-3xl font-bold text-gold">{val}</p>
+                <p className="mt-2 font-display text-3xl font-semibold text-gold">{val}</p>
               </div>
             ))}
           </div>
