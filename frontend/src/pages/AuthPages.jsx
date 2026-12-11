@@ -8,6 +8,7 @@ import { extractErrorMessage } from "../utils/errorUtils";
 export function LoginPage() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showOptions, setShowOptions] = useState(false);
   const { loading, error } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -18,11 +19,15 @@ export function LoginPage() {
     dispatch(clearAuthError());
   }, [dispatch]);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    const res = await dispatch(loginUser({ identifier, password }));
+    setShowOptions(true);
+  };
+
+  const handleDummyOption = async (role) => {
+    const res = await dispatch(loginUser({ identifier, password, role }));
     if (loginUser.fulfilled.match(res)) {
-      navigate(res.payload.user.role === "admin" ? "/admin" : redirectTo, { replace: true });
+      navigate(role === "admin" ? "/admin" : redirectTo, { replace: true });
     }
   };
 
@@ -76,6 +81,23 @@ export function LoginPage() {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
+
+        {showOptions && (
+          <div className="mt-6 space-y-3 rounded-lg border border-neutral-200 bg-neutral-50 p-4">
+            <p className="text-center text-sm font-semibold text-obsidian">Choose a dummy sign-in option</p>
+            <button type="button" onClick={() => handleDummyOption("customer")} className="btn-gold w-full">
+              Continue as Customer (Dummy)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDummyOption("admin")}
+              className="w-full rounded-lg border border-neutral-700 px-4 py-2.5 text-sm font-semibold text-obsidian transition hover:border-gold"
+            >
+              Continue as Admin (Dummy)
+            </button>
+            <p className="text-center text-xs text-neutral-500">Dummy sign-in only — no database connection.</p>
+          </div>
+        )}
 
         <p className="mt-6 text-center text-sm text-neutral-600">
           New to TRIMORA?{" "}

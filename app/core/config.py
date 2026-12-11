@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     SHOP_TIMEZONE: str = "Asia/Kolkata"
     ALLOW_PAY_LATER: bool = True
 
-    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/barbershop_ai"
+    DATABASE_URL: str = "sqlite:///./trimora.db"
 
     JWT_SECRET_KEY: str = "dev-only-change-this-secret-key-before-production"
     JWT_ALGORITHM: str = "HS256"
@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
     RAZORPAY_WEBHOOK_SECRET: str = ""
+
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-nano-banana-3"
 
     @property
     def cors_origin_list(self) -> list[str]:

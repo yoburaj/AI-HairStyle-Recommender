@@ -1,6 +1,4 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosClient from "../api/axiosClient";
-import { extractErrorMessage } from "../utils/errorUtils";
 
 const savedUser = (() => {
   try {
@@ -10,40 +8,55 @@ const savedUser = (() => {
   }
 })();
 
-export const registerUser = createAsyncThunk("auth/register", async (payload, { rejectWithValue }) => {
-  try {
-    const { data } = await axiosClient.post("/auth/register", payload);
-    return data;
-  } catch (err) {
-    return rejectWithValue(extractErrorMessage(err, "Registration failed."));
-  }
+const DUMMY_TOKENS = {
+  access_token: "dummy-access-token",
+  refresh_token: "dummy-refresh-token",
+};
+
+const buildDummyUser = ({ role = "customer", identifier = "", payload = null } = {}) => {
+  const isAdmin = role === "admin";
+  const identifierValue = (identifier || "").trim();
+  const payloadEmail = payload?.email?.trim();
+  const email = payloadEmail || (identifierValue.includes("@") ? identifierValue : isAdmin ? "admin@dummy.trimora" : "customer@dummy.trimora");
+  return {
+    id: isAdmin ? "00000000-0000-0000-0000-000000000002" : "00000000-0000-0000-0000-000000000001",
+    full_name: payload?.full_name?.trim() || (isAdmin ? "Dummy Admin" : "Dummy Customer"),
+    email,
+    phone: payload?.phone?.trim() || (!identifierValue.includes("@") ? identifierValue || null : null),
+    role,
+    gender: payload?.gender || null,
+    avatar_url: null,
+    preferred_hair_type: payload?.preferred_hair_type || "wavy",
+    is_active: true,
+    email_verified: true,
+    last_login_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+  };
+};
+
+export const registerUser = createAsyncThunk("auth/register", async (payload) => {
+  return { ...DUMMY_TOKENS, user: buildDummyUser({ payload }) };
 });
 
-export const loginUser = createAsyncThunk("auth/login", async (payload, { rejectWithValue }) => {
-  try {
-    const { data } = await axiosClient.post("/auth/login", payload);
-    return data;
-  } catch (err) {
-    return rejectWithValue(extractErrorMessage(err, "Invalid credentials."));
-  }
+export const loginUser = createAsyncThunk("auth/login", async (payload) => {
+  return {
+    ...DUMMY_TOKENS,
+    user: buildDummyUser({ role: payload?.role || "customer", identifier: payload?.identifier || "" }),
+  };
 });
 
 export const fetchCurrentUser = createAsyncThunk("auth/me", async (_, { rejectWithValue }) => {
   try {
-    const { data } = await axiosClient.get("/auth/me");
-    return data;
-  } catch (err) {
-    return rejectWithValue(extractErrorMessage(err, "Failed to load profile."));
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    return user || rejectWithValue("No dummy user is signed in.");
+  } catch {
+    return rejectWithValue("Failed to load profile.");
   }
 });
 
-export const updateProfile = createAsyncThunk("auth/updateProfile", async (payload, { rejectWithValue }) => {
-  try {
-    const { data } = await axiosClient.put("/auth/me", payload);
-    return data;
-  } catch (err) {
-    return rejectWithValue(extractErrorMessage(err, "Profile update failed."));
-  }
+export const updateProfile = createAsyncThunk("auth/updateProfile", async (payload) => {
+  const current = JSON.parse(localStorage.getItem("user") || "null") || {};
+  return { ...current, ...payload };
 });
 
 const persistAuth = (data) => {

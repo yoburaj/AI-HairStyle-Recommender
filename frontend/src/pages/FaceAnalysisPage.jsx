@@ -11,6 +11,23 @@ import {
 } from "../store/aiSlice";
 import { extractErrorMessage } from "../utils/errorUtils";
 import { resolveMediaUrl } from "../utils/mediaUrl";
+import classicSidePartImg from "../assets/classic-side-part.jpg";
+import crewCutImg from "../assets/crew-cut.jpg";
+import layeredPompadourImg from "../assets/layered-pompadour.jpg";
+import midSkinFadeCropImg from "../assets/mid-skin-fade-crop.jpg";
+import shoulderLengthTexturedFlowImg from "../assets/shoulder-length-textured-flow.jpg";
+import taperedCurlyFringeImg from "../assets/tapered-curly-fringe.jpg";
+import texturedQuiffImg from "../assets/textured-quiff.jpg";
+
+const REFERENCE_HAIRSTYLES = [
+  { src: classicSidePartImg, name: "Classic Side Part" },
+  { src: crewCutImg, name: "Crew Cut" },
+  { src: layeredPompadourImg, name: "Layered Pompadour" },
+  { src: midSkinFadeCropImg, name: "Mid Skin Fade Crop" },
+  { src: shoulderLengthTexturedFlowImg, name: "Shoulder-Length Textured Flow" },
+  { src: taperedCurlyFringeImg, name: "Tapered Curly Fringe" },
+  { src: texturedQuiffImg, name: "Textured Quiff" },
+];
 
 export default function FaceAnalysisPage() {
   const dispatch = useDispatch();
@@ -24,6 +41,11 @@ export default function FaceAnalysisPage() {
   const [hairType, setHairType] = useState(user?.preferred_hair_type || "wavy");
   const [cameraActive, setCameraActive] = useState(false);
   const [localError, setLocalError] = useState("");
+  const [tryOnImage, setTryOnImage] = useState("");
+  const [tryOnStyleName, setTryOnStyleName] = useState("");
+  const [selectedStyleName, setSelectedStyleName] = useState("");
+  const [tryOnLoadingName, setTryOnLoadingName] = useState("");
+  const [tryOnError, setTryOnError] = useState("");
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const objectUrlRef = useRef("");
@@ -50,6 +72,8 @@ export default function FaceAnalysisPage() {
     setLocalError("");
     setSelectedFile(file);
     setPreviewSrc(nextUrl);
+    setTryOnImage("");
+    setTryOnStyleName("");
   };
 
   const startCamera = async () => {
@@ -95,6 +119,49 @@ export default function FaceAnalysisPage() {
     );
     if (analyzeFacePhoto.fulfilled.match(res)) {
       await dispatch(fetchRecommendations(res.payload.id));
+    }
+  };
+
+  const handleSelectReference = (style) => {
+    if (tryOnLoadingName) return;
+    setSelectedStyleName(style.name);
+    setTryOnError("");
+    setTryOnImage("");
+    setTryOnStyleName("");
+  };
+
+  const handleGenerateHairstyle = async () => {
+    const style = REFERENCE_HAIRSTYLES.find((item) => item.name === selectedStyleName);
+    if (!style) {
+      setTryOnError("Choose a reference hairstyle first, then click Generate Your Hairstyle.");
+      return;
+    }
+    if (tryOnLoadingName) return;
+    if (!selectedFile) {
+      setTryOnError("Upload your portrait first, then click Generate Your Hairstyle.");
+      return;
+    }
+    setTryOnError("");
+    setTryOnImage("");
+    setTryOnLoadingName(style.name);
+    try {
+      const referenceBlob = await (await fetch(style.src)).blob();
+      const referenceFile = new File([referenceBlob], "reference-hairstyle.jpg", {
+        type: referenceBlob.type || "image/jpeg",
+      });
+      const formData = new FormData();
+      formData.append("person_image", selectedFile);
+      formData.append("hairstyle_image", referenceFile);
+      const { data } = await axiosClient.post("/previews/gemini-tryon", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 180000,
+      });
+      setTryOnImage(data.image_data_url);
+      setTryOnStyleName(style.name);
+    } catch (err) {
+      setTryOnError(extractErrorMessage(err, "Gemini virtual try-on failed. Please try again."));
+    } finally {
+      setTryOnLoadingName("");
     }
   };
 
@@ -228,6 +295,95 @@ export default function FaceAnalysisPage() {
             {analyzing ? "Analyzing Facial Geometry..." : "Analyze Face & Recommend Styles"}
           </button>
         </form>
+
+        {/* Reference Hairstyles */}
+        <div className="card-luxury p-6 lg:col-span-5">
+          <h3 className="font-display text-lg font-medium text-obsidian">Reference Hairstyles</h3>
+          <p className="mt-1 text-sm text-neutral-500">
+            Upload your portrait above, choose a reference hairstyle, then click Generate Your
+            Hairstyle.
+          </p>
+          {tryOnError && (
+            <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {tryOnError}
+            </div>
+          )}
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {REFERENCE_HAIRSTYLES.map((style) => {
+              const isSelected = selectedStyleName === style.name;
+              return (
+                <figure key={style.name}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectReference(style)}
+                    disabled={Boolean(tryOnLoadingName)}
+                    className="group block w-full cursor-pointer disabled:cursor-wait"
+                    title={`Select ${style.name}`}
+                  >
+                    <img
+                      src={style.src}
+                      alt={style.name}
+                      className={`aspect-[4/3] w-full rounded-lg object-cover transition group-hover:ring-2 group-hover:ring-gold ${
+                        isSelected ? "ring-2 ring-gold ring-offset-2" : ""
+                      }`}
+                    />
+                    <span
+                      className={`mt-1.5 block text-center text-xs font-medium ${
+                        isSelected ? "font-semibold text-gold-dark" : "text-neutral-700"
+                      }`}
+                    >
+                      {isSelected ? `${style.name} — Selected` : style.name}
+                    </span>
+                  </button>
+                </figure>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGenerateHairstyle}
+            disabled={!selectedStyleName || Boolean(tryOnLoadingName)}
+            className="btn-gold mt-5 w-full"
+          >
+            {tryOnLoadingName ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-obsidian/30 border-t-obsidian" />
+                Generating your hairstyle...
+              </span>
+            ) : (
+              "Generate Your Hairstyle"
+            )}
+          </button>
+
+          <div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+            {tryOnLoadingName ? (
+              <div className="flex flex-col items-center justify-center py-10 text-center">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-300 border-t-gold" />
+                <p className="mt-3 text-sm font-medium text-neutral-700">
+                  Generating your hairstyle... Gemini is blending {tryOnLoadingName} onto your
+                  photo.
+                </p>
+              </div>
+            ) : tryOnImage ? (
+              <div>
+                <p className="text-center text-sm font-semibold text-obsidian">
+                  Generated Hairstyle — {tryOnStyleName}
+                </p>
+                <img
+                  src={tryOnImage}
+                  alt={`Generated hairstyle with ${tryOnStyleName}`}
+                  className="mt-3 max-h-[560px] w-full rounded-lg bg-neutral-100 object-contain"
+                />
+              </div>
+            ) : (
+              <p className="py-8 text-center text-sm text-neutral-500">
+                Your generated hairstyle will appear here separately once you click Generate Your
+                Hairstyle.
+              </p>
+            )}
+          </div>
+        </div>
 
         {/* Results & History */}
         <div className="space-y-6 lg:col-span-7">
