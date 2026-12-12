@@ -145,7 +145,6 @@ export default function FaceAnalysisPage() {
               {cameraActive ? "Capture Frame" : "Use Camera"}
             </button>
           </div>
-
           {cameraActive ? (
             <video
               ref={videoRef}

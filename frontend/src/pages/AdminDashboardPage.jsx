@@ -446,7 +446,7 @@ export default function AdminDashboardPage() {
                   required
                   minLength={8}
                   maxLength={20}
-                  placeholder="+919811112204"
+                  placeholder="Enter phone number"
                   value={barberForm.phone}
                   onChange={(e) => setBarberForm({ ...barberForm, phone: e.target.value })}
                   className="input-luxury"
@@ -476,7 +476,7 @@ export default function AdminDashboardPage() {
               </label>
               <input
                 type="email"
-                placeholder="barber@trimora.in"
+                placeholder="Enter email address"
                 value={barberForm.email}
                 onChange={(e) => setBarberForm({ ...barberForm, email: e.target.value })}
                 className="input-luxury"

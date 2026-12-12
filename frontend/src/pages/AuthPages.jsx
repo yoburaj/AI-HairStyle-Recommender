@@ -1,9 +1,37 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import axiosClient from "../api/axiosClient";
 import { clearAuthError, loginUser, registerUser } from "../store/authSlice";
 import { extractErrorMessage } from "../utils/errorUtils";
+
+function PasswordInput({ value, onChange, placeholder, minLength, required = true }) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="relative">
+      <input
+        type={visible ? "text" : "password"}
+        required={required}
+        minLength={minLength}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        className="input-luxury pr-10"
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((prev) => !prev)}
+        aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
+        className="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-500 transition hover:text-obsidian"
+      >
+        {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+}
 
 export function LoginPage() {
   const [identifier, setIdentifier] = useState("");
@@ -51,7 +79,7 @@ export function LoginPage() {
                 dispatch(clearAuthError());
                 setIdentifier(e.target.value);
               }}
-              placeholder="aarav@example.in or +919820112233"
+              placeholder="Enter your email or mobile number"
               className="input-luxury"
             />
           </div>
@@ -59,12 +87,10 @@ export function LoginPage() {
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-neutral-600">
               Password
             </label>
-            <input
-              type="password"
-              required
+            <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="input-luxury"
+              placeholder="Enter your password"
             />
           </div>
           <div className="flex justify-end">
@@ -137,6 +163,7 @@ export function RegisterPage() {
               required
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+              placeholder="Enter your full name"
               className="input-luxury"
             />
           </div>
@@ -150,6 +177,7 @@ export function RegisterPage() {
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="Enter your email"
                 className="input-luxury"
               />
             </div>
@@ -166,7 +194,7 @@ export function RegisterPage() {
                 title="Enter 8 to 20 digits (optional leading +)"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+919820112233"
+                placeholder="Enter your mobile number"
                 className="input-luxury"
               />
             </div>
@@ -191,13 +219,11 @@ export function RegisterPage() {
               <label className="mb-1 block text-xs font-semibold uppercase text-neutral-600">
                 Password (min 8 chars)
               </label>
-              <input
-                type="password"
-                required
+              <PasswordInput
                 minLength={8}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="input-luxury"
+                placeholder="Enter your password"
               />
             </div>
           </div>
@@ -319,14 +345,11 @@ export function ResetPasswordPage() {
             onChange={(e) => setToken(e.target.value)}
             className="input-luxury"
           />
-          <input
-            type="password"
-            required
+          <PasswordInput
             minLength={8}
             placeholder="New password (min 8 chars)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="input-luxury"
           />
           <button type="submit" disabled={submitting} className="btn-gold w-full">
             {submitting ? "Updating..." : "Update Password"}
